@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Overlay · Imaculada Biergarten</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Special+Elite&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --preto:      #0F0F0F;
+    --madeira:    #6B3E26;
+    --amarelo:    #F2A65A;
+    --verde:      #2F5D50;
+    --branco:     #EAEAEA;
+    --giz-verde:  #7EC8A0;
+    --giz-rosa:   #F4A7B9;
+    --giz-azul:   #89CFF0;
+    --giz-laranja:#F2A65A;
+    --giz-lilas:  #C9A9E0;
+  }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: transparent; /* TRANSPARENTE para OBS */
+    font-family: 'Caveat', cursive;
+  }
+
+  #overlay {
+    width: 1920px;
+    height: 1080px;
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    grid-template-rows: 1fr 90px;
+  }
+
+  /* ===== ÁREA CENTRAL ===== */
+  #area-central {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  #card-promocao {
+    background: rgba(15,15,15,0.88);
+    border: 2px solid var(--madeira);
+    border-radius: 4px;
+    padding: 40px 50px;
+    max-width: 760px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 0 60px rgba(107,62,38,0.25), inset 0 0 40px rgba(0,0,0,0.4);
+    transition: opacity 0.6s ease;
+  }
+
+  #card-promocao::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 28px,
+      rgba(255,255,255,0.012) 28px, rgba(255,255,255,0.012) 29px
+    );
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  #card-promocao::after {
+    content: '';
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 1px solid rgba(242,166,90,0.2);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .promo-badge {
+    display: inline-block;
+    background: var(--madeira);
+    color: var(--branco);
+    font-family: 'Special Elite', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 18px;
+    margin-bottom: 18px;
+    border-radius: 2px;
+  }
+
+  #promo-titulo {
+    font-family: 'Caveat', cursive;
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--amarelo);
+    line-height: 1.1;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    margin-bottom: 12px;
+  }
+
+  .promo-linha {
+    width: 60%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--madeira), transparent);
+    margin: 18px auto;
+  }
+
+  #promo-subtitulo {
+    font-family: 'Caveat', cursive;
+    font-size: 30px;
+    color: var(--branco);
+    opacity: 0.85;
+    line-height: 1.3;
+  }
+
+  .oculto { opacity: 0 !important; pointer-events: none; }
+
+  /* ===== LATERAL ===== */
+  #lateral-cardapio {
+    grid-column: 2;
+    grid-row: 1 / 2;
+    background: rgba(10,10,10,0.92);
+    border-left: 3px solid var(--madeira);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #lateral-cardapio::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 34px,
+      rgba(255,255,255,0.015) 34px, rgba(255,255,255,0.015) 35px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .cardapio-header {
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid rgba(107,62,38,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+
+  .cardapio-logo {
+    font-family: 'Special Elite', serif;
+    font-size: 15px;
+    color: var(--amarelo);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  #relogio {
+    font-family: 'Special Elite', serif;
+    font-size: 20px;
+    color: var(--branco);
+  }
+
+  .aba-indicador {
+    display: flex;
+    gap: 6px;
+    padding: 10px 24px 6px;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+
+  .aba-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: background 0.3s;
+  }
+
+  .aba-dot.ativo { background: var(--amarelo); }
+
+  #abas-wrapper {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .aba-painel {
+    position: absolute; inset: 0;
+    padding: 8px 20px 12px;
+    opacity: 0;
+    transform: translateX(30px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+  }
+
+  .aba-painel.ativo {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .chope-item {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4px;
+    border-bottom: 1px dashed rgba(255,255,255,0.08);
+    position: relative;
+  }
+
+  .chope-item:last-child { border-bottom: none; }
+
+  .chope-num {
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    color: rgba(255,255,255,0.35);
+    text-align: right;
+  }
+
+  .chope-nome {
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .chope-preco {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--amarelo);
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  .chope-destaque {
+    position: absolute;
+    top: -2px; right: -4px;
+    background: var(--verde);
+    color: var(--branco);
+    font-family: 'Caveat', cursive;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 2px;
+    transform: rotate(-1deg);
+  }
+
+  .cor-0 { color: var(--giz-laranja); }
+  .cor-1 { color: var(--giz-verde);   }
+  .cor-2 { color: var(--branco);      }
+  .cor-3 { color: var(--giz-azul);    }
+  .cor-4 { color: var(--giz-rosa);    }
+  .cor-5 { color: var(--giz-lilas);   }
+
+  /* ===== RODAPÉ ===== */
+  #rodape {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    background: rgba(10,10,10,0.90);
+    border-top: 3px solid var(--madeira);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    gap: 20px;
+  }
+
+  .rodape-instagram {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .instagram-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .instagram-handle {
+    font-family: 'Special Elite', serif;
+    font-size: 22px;
+    color: var(--branco);
+    letter-spacing: 1px;
+  }
+
+  .rodape-separador {
+    width: 2px; height: 40px;
+    background: var(--madeira);
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  .rodape-mensagem {
+    flex: 1;
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    color: var(--amarelo);
+    text-align: center;
+  }
+
+  .rodape-horario {
+    font-family: 'Special Elite', serif;
+    font-size: 18px;
+    color: var(--branco);
+    opacity: 0.7;
+    flex-shrink: 0;
+    text-align: right;
+    line-height: 1.3;
+  }
+
+  /* ===== ALERTA ===== */
+  #alerta-container {
+    position: absolute;
+    top: 40px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  #alerta {
+    background: rgba(15,15,15,0.96);
+    border: 2px solid var(--amarelo);
+    border-radius: 4px;
+    padding: 16px 40px;
+    text-align: center;
+    min-width: 420px;
+    box-shadow: 0 0 40px rgba(242,166,90,0.35);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  #alerta.visivel { opacity: 1; transform: translateY(0); }
+
+  #alerta-titulo {
+    font-family: 'Caveat', cursive;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--amarelo);
+  }
+
+  #alerta-texto {
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    color: var(--branco);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div id="overlay">
+
+  <div id="area-central">
+    <div id="card-promocao">
+      <div class="promo-badge">✦ Promoção do dia ✦</div>
+      <div id="promo-titulo">Carregando...</div>
+      <div class="promo-linha"></div>
+      <div id="promo-subtitulo"></div>
+    </div>
+  </div>
+
+  <div id="lateral-cardapio">
+    <div class="cardapio-header">
+      <span class="cardapio-logo">🍺 Torneiras</span>
+      <span id="relogio">00:00</span>
+    </div>
+    <div class="aba-indicador">
+      <div class="aba-dot ativo" id="dot-0"></div>
+      <div class="aba-dot"       id="dot-1"></div>
+    </div>
+    <div id="abas-wrapper">
+      <div class="aba-painel ativo" id="aba-0"></div>
+      <div class="aba-painel"       id="aba-1"></div>
+    </div>
+  </div>
+
+  <div id="rodape">
+    <div class="rodape-instagram">
+      <div class="instagram-icon">📷</div>
+      <span class="instagram-handle" id="instagram-handle"></span>
+    </div>
+    <div class="rodape-separador"></div>
+    <div class="rodape-mensagem" id="rodape-msg"></div>
+    <div class="rodape-separador"></div>
+    <div class="rodape-horario"  id="rodape-horario"></div>
+  </div>
+
+</div>
+
+<div id="alerta-container">
+  <div id="alerta">
+    <div id="alerta-titulo"></div>
+    <div id="alerta-texto"></div>
+  </div>
+</div>
+
+<!-- =====================================================
+     FIREBASE SDK (ESM — sem npm, sem build)
+===================================================== -->
+<script type="module">
+import { initializeApp }             from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+/* -------------------------------------------------------
+   ⚠️  COLE SUAS CREDENCIAIS AQUI
+   Firebase Console → Configurações do projeto → Seus apps
+------------------------------------------------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyC8NDMtD28NBzri26Wrmzd_V4oWvRn3-DA",
+  authDomain: "overlay-imaculada.firebaseapp.com",
+  databaseURL: "https://overlay-imaculada-default-rtdb.firebaseio.com",
+  projectId: "overlay-imaculada",
+  storageBucket: "overlay-imaculada.firebasestorage.app",
+  messagingSenderId: "147108528053",
+  appId: "1:147108528053:web:f1817f1dbfb08395fc63fc"
+};
+const db = getDatabase(initializeApp(firebaseConfig));
+
+// ---- controle interno ----
+let abaAtiva        = 0;
+let autoTimer       = null;
+let alertaTimer     = null;
+let ultimoAlertaTs  = 0;
+
+/* ---- RELÓGIO ---- */
+function tick() {
+  const d = new Date();
+  document.getElementById('relogio').textContent =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+setInterval(tick, 10000);
+tick();
+
+/* ---- CARDÁPIO ---- */
+function renderCardapio(chopes) {
+  [0, 1].forEach(abaIdx => {
+    const el    = document.getElementById('aba-' + abaIdx);
+    const slice = chopes.slice(abaIdx * 6, abaIdx * 6 + 6);
+    el.innerHTML = slice.map((c, i) => {
+      if (c.visivel === false) return '';
+      const num = abaIdx * 6 + i + 1;
+      return `
+        <div class="chope-item">
+          <span class="chope-num">${num}</span>
+          <span class="chope-nome cor-${i % 6}">${c.nome}</span>
+          <span class="chope-preco">${c.preco}</span>
+          ${c.destaque ? `<span class="chope-destaque">${c.destaque}</span>` : ''}
+        </div>`;
+    }).join('');
+  });
+}
+
+/* ---- ABA ---- */
+function trocarAba(idx) {
+  document.querySelectorAll('.aba-painel').forEach((p, i) => p.classList.toggle('ativo', i === idx));
+  document.querySelectorAll('.aba-dot').forEach((d, i)   => d.classList.toggle('ativo', i === idx));
+  abaAtiva = idx;
+}
+
+/* ---- AUTO-TROCA ---- */
+function configurarAutoTroca(ativo, intervalo) {
+  clearInterval(autoTimer);
+  if (ativo) autoTimer = setInterval(() => trocarAba(abaAtiva === 0 ? 1 : 0), (intervalo || 10) * 1000);
+}
+
+/* ---- ALERTA ---- */
+function mostrarAlerta(titulo, texto, duracao, ts) {
+  if (ts && ts === ultimoAlertaTs) return; // evita re-disparar
+  ultimoAlertaTs = ts || Date.now();
+  clearTimeout(alertaTimer);
+  document.getElementById('alerta-titulo').textContent = titulo || '';
+  document.getElementById('alerta-texto').textContent  = texto  || '';
+  const el = document.getElementById('alerta');
+  el.classList.add('visivel');
+  alertaTimer = setTimeout(() => el.classList.remove('visivel'), duracao || 5000);
+}
+
+/* -------------------------------------------------------
+   LISTENER PRINCIPAL — escuta TODO o nó /overlay
+   Qualquer gravação no Firebase chega aqui em <100ms
+------------------------------------------------------- */
+onValue(ref(db, 'overlay'), snap => {
+  const d = snap.val();
+  if (!d) return;
+
+  if (Array.isArray(d.chopes))         renderCardapio(d.chopes);
+  if (typeof d.abaAtiva === 'number')  trocarAba(d.abaAtiva);
+  configurarAutoTroca(d.autoTroca, d.autoIntervalo);
+
+  if (d.promoTitulo    != null) document.getElementById('promo-titulo').textContent    = d.promoTitulo;
+  if (d.promoSubtitulo != null) document.getElementById('promo-subtitulo').textContent = d.promoSubtitulo;
+  document.getElementById('card-promocao').classList.toggle('oculto', d.promoVisivel === false);
+
+  if (d.rodapeMsg != null) document.getElementById('rodape-msg').textContent       = d.rodapeMsg;
+  if (d.instagram  != null) document.getElementById('instagram-handle').textContent = d.instagram;
+  if (d.horario    != null) document.getElementById('rodape-horario').innerHTML     = d.horario.replace(/\n/g,'<br>');
+
+  if (d.alerta?.ativo) mostrarAlerta(d.alerta.titulo, d.alerta.texto, d.alerta.duracao, d.alerta.ts);
+});
+</script>
+</body>
+</html>
